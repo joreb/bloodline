@@ -1,5 +1,6 @@
 //! Generational arena: handles that cannot outlive their slot silently.
 
+use alloc::vec::Vec;
 use core::fmt;
 
 /// A handle into an [`Arena`].

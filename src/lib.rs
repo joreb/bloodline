@@ -33,10 +33,13 @@
 //!
 //! [Blood]: https://github.com/anomalyco/blood
 
-#![cfg_attr(not(feature = "std"), no_std)]
+#![cfg_attr(all(not(feature = "std"), not(test)), no_std)]
 #![forbid(unsafe_code)]
 
+extern crate alloc;
+
 pub mod arena;
+#[cfg(feature = "std")]
 pub mod effects;
 
 pub use arena::{Arena, Handle};
