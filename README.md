@@ -32,10 +32,42 @@ dispatch are designed, not written.
 | Component | State |
 |---|---|
 | `Arena<T>` and `Handle` (8 bytes, generational) | implemented, tested |
-| Benchmarks against `slotmap`, `generational-arena`, `thunderdome` | not started |
-| Static effect handlers (`Handler`, `run_with`) | designed |
+| Benchmarks against `slotmap`, `generational-arena`, `thunderdome` | done, and this crate loses |
+| Static effect handlers (`Handler`, `run_with`) | designed, not merged |
 | Multiple dispatch behind a feature | designed |
 | `0.1.0` on crates.io | not published |
+
+## Benchmarks (M1, measured)
+
+Run 30 Dec 2026 on 8 threads, `cargo bench --bench arena`. Values are
+nanoseconds per element at one million elements, median of the reported
+interval. Lower is better; the winner in each row is in bold.
+
+| Operation | bloodline | slotmap | generational-arena | thunderdome |
+|---|---|---|---|---|
+| insert | 8.87 | **6.45** | 10.73 | 7.28 |
+| get | 9.41 | 6.22 | 7.77 | **5.46** |
+| remove | 18.78 | **14.03** | 19.88 | 16.63 |
+| iterate | 5.83 | 4.39 | 4.70 | **2.88** |
+
+At one thousand elements the same order holds except insert, where
+`thunderdome` wins (14.5 ns against 36.5 for this crate): the fixed cost of the
+free-list path shows up when the arena is small.
+
+**This crate is between 1.3x and 2.5x slower than the best alternative.** If
+you need raw arena speed, use `slotmap` or `thunderdome`. The product here is
+the invariant, not the throughput.
+
+What the generation check costs, measured against a local copy of the same
+slot layout with the `u32` compare removed: about 2.6 ns per lookup at 100,000
+elements (9.27 against 6.71). At one million the two arms overlap inside their
+intervals, so no figure is quoted there.
+
+At least part of the gap is likely layout, not the check: the slot stores
+`Option<T>`, which for a `u64` payload is 16 bytes instead of 8, so an insert
+touches roughly twice the memory it needs to. That is an inference from the
+type, not a measurement, and the fix is a manual slot enum tracked in
+[issue 5](https://github.com/joreb/bloodline/issues/5).
 
 ## Properties
 

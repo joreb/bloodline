@@ -16,3 +16,15 @@ std = []
 [dependencies]
 
 [dev-dependencies]
+criterion = { version = "0.5", default-features = false, features = ["cargo_bench_support"] }
+slotmap = "1"
+generational-arena = "0.2"
+thunderdome = "0.6"
+
+[[bench]]
+name = "arena"
+harness = false
+
+[[example]]
+name = "effects_vs_plain"
+required-features = ["std"]
