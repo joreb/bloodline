@@ -1,0 +1,18 @@
+[package]
+name = "bloodline"
+version = "0.0.0"
+edition = "2021"
+rust-version = "1.75"
+license = "MIT"
+description = "Blood-style memory safety for Rust: generational handles that turn a stale access into a None instead of undefined behaviour"
+repository = "https://github.com/joreb/bloodline"
+keywords = ["arena", "generational", "memory-safety", "no_std"]
+categories = ["memory-management", "no-std"]
+
+[features]
+default = ["std"]
+std = []
+
+[dependencies]
+
+[dev-dependencies]
